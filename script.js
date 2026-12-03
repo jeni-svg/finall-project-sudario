@@ -106,7 +106,6 @@ function clearGuestData() {
     quizIndex = 0;
     answered = false;
 
-    // Clear displayed counts and saved lists
     $("questionCount").textContent = "0";
     $("noteCount").textContent = "0";
 
@@ -146,7 +145,6 @@ let answered = false;
 
 function showPage(pageId) {
 
-    // Automatically delete guest data when returning Home
     if (pageId === "home") {
         clearGuestData();
     }
@@ -378,51 +376,59 @@ function renderQuestions() {
         return;
     }
 
-    $("questionsList").innerHTML = questions.map((question, index) => `
+    $("questionsList").innerHTML = questions.map((question, index) => {
 
-        <article class="saved-item">
+        const choices = Array.isArray(question.choices)
+            ? question.choices
+            : [];
 
-            <div>
-                <h3>
-                    ${index + 1}. ${escapeHTML(question.question)}
-                </h3>
+        return `
+            <article class="saved-item question-item">
 
-                <p>
-                    Type:
-                    ${question.type === "multiple"
-                        ? "Multiple Choice"
-                        : "Identification"}
+                <div class="question-info">
 
-                    <br>
+                    <h3>
+                        ${index + 1}. ${escapeHTML(question.question)}
+                    </h3>
 
-                    Correct Answer:
-                    ${escapeHTML(question.answer)}
+                    <p>
+                        Type:
+                        ${question.type === "multiple"
+                            ? "Multiple Choice"
+                            : "Identification"}
+                    </p>
 
-                    ${question.choices.length ? `
-                        <br>
-                        Choices:
-                        ${question.choices.map(escapeHTML).join(" | ")}
+                    <p>
+                        Correct Answer:
+                        ${escapeHTML(question.answer)}
+                    </p>
+
+                    ${choices.length ? `
+                        <p>
+                            Choices:
+                            ${choices.map(choice => escapeHTML(choice)).join(" | ")}
+                        </p>
                     ` : ""}
-                </p>
-            </div>
 
-            <div class="item-actions">
+                </div>
 
-                <button class="mini-btn"
-                    data-edit-question="${escapeHTML(question.id)}">
-                    Edit
-                </button>
+                <div class="item-actions">
 
-                <button class="mini-btn delete"
-                    data-delete-question="${escapeHTML(question.id)}">
-                    Delete
-                </button>
+                    <button class="mini-btn"
+                        data-edit-question="${escapeHTML(question.id)}">
+                        Edit
+                    </button>
 
-            </div>
+                    <button class="mini-btn delete"
+                        data-delete-question="${escapeHTML(question.id)}">
+                        Delete
+                    </button>
 
-        </article>
+                </div>
 
-    `).join("");
+            </article>
+        `;
+    }).join("");
 }
 
 // Edit and delete questions
@@ -705,8 +711,6 @@ function startQuiz() {
         return;
     }
 
-    // Randomize questions
-
     quizQuestions = [...questions].sort(
         () => Math.random() - 0.5
     );
@@ -864,8 +868,6 @@ function checkQuizAnswer() {
         $("quizMessage").style.color = "#c94b3e";
     }
 
-    // Highlight correct and wrong choices
-
     if (question.type === "multiple") {
 
         document.querySelectorAll(".quiz-choice").forEach(label => {
@@ -1011,9 +1013,6 @@ document.addEventListener("click", event => {
 // CLEAR DATA WHEN LEAVING WEBSITE
 // ======================================
 
-// Clear guest data when the browser page is closed,
-// refreshed, or navigated away from.
-
 window.addEventListener("pagehide", () => {
     clearGuestData();
 });
@@ -1027,4 +1026,3 @@ renderQuestions();
 renderNotes();
 updateChoices();
 showPage("home");
-

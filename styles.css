@@ -494,112 +494,63 @@ hr {
 }
 
 /* ======================================
-   MY QUESTIONS - ORGANIZED CARD DESIGN
+   MY QUESTIONS - COMPACT CARD DESIGN
 ====================================== */
 
 #questionsList {
     display: grid;
-    gap: 15px;
+    gap: 13px;
 }
 
-
-/* EXTRA COMPACT QUESTION CARDS */
-
-#questionsList {
-    gap: 10px !important;
-}
-
-#questionsList .saved-item {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    padding: 14px 16px !important;
-    min-height: 0 !important;
-    height: auto !important;
-    gap: 12px !important;
-    border-radius: 12px;
-}
-
-#questionsList .saved-item > div:first-child {
+#questionsList .question-item {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    min-height: 0;
+    height: auto;
+    border-radius: 13px;
+}
+
+#questionsList .question-info {
     flex: 1;
     min-width: 0;
 }
 
-#questionsList .saved-item h3 {
-    font-size: 15px;
-    margin: 0 0 5px ;
+#questionsList .question-info h3 {
+    font: 700 16px 'Poppins', sans-serif;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
 }
 
-#questionsList .saved-item p {
-    font-size: 12px ;
-    line-height: 1.4 ;
-    margin: 0 ;
-    padding: 0 ;
-}
-
-#questionsList .item-actions {
-    gap: 6px;
-    align-self: flex-start;
-}
-
-#questionsList .item-actions .mini-btn {
-    height: 32px;
-    min-height: 32px;
-    padding: 5px 10px ;
-    font-size: 11px ;
-}
-
-@media (max-width: 550px) {
-    #questionsList .saved-item {
-        padding: 14px ;
-        flex-direction: column;
-    }
-
-    #questionsList .item-actions {
-        width: 100% ;
-    }
-}
-
-
-#questionsList .saved-item > div:first-child {
-    flex: 1;
-    min-width: 0;
-}
-
-#questionsList .saved-item h3 {
-    font: 700 17px 'Poppins', sans-serif;
-    margin-bottom: 14px;
-}
-
-#questionsList .saved-item p {
+#questionsList .question-info p {
     color: var(--gray);
-    font-size: 14px;
-    line-height: 1.7;
-    margin: 0;
-    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 3px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 #questionsList .item-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     justify-content: flex-end;
-    align-self: flex-start !important;
-    gap: 8px;
-    width: auto !important;
+    gap: 7px;
+    width: auto;
+    height: auto;
     flex-shrink: 0;
 }
 
 #questionsList .item-actions .mini-btn {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    padding: 7px 13px;
+    width: auto;
+    height: 38px;
+    min-height: 38px;
+    padding: 7px 11px;
+    flex: none;
 }
 
 /* QUIZ */
@@ -846,125 +797,7 @@ footer {
     border-top: 1px solid var(--border);
 }
 
-/* MOBILE RESPONSIVE */
-
-@media (max-width: 650px) {
-
-    .topbar {
-        height: 64px;
-        padding: 0 17px;
-    }
-
-    .brand {
-        font-size: 19px;
-    }
-
-    nav {
-        gap: 3px;
-    }
-
-    nav a {
-        padding: 8px;
-        font-size: 12px;
-    }
-
-    .container {
-        margin: 28px auto 45px;
-    }
-
-    .home-container {
-        margin: 30px auto;
-    }
-
-    .hero {
-        padding: 45px 20px;
-    }
-
-    .hero h1 {
-        letter-spacing: -4px;
-    }
-
-    .hero h2 {
-        font-size: 17px;
-    }
-
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .page-head h1 {
-        font-size: 25px;
-    }
-
-    .card {
-        padding: 20px;
-    }
-
-    .choice-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .saved-item {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .item-actions {
-        width: 100%;
-    }
-
-    .item-actions button {
-        flex: 1;
-    }
-
-    .list-head {
-        align-items: flex-start;
-    }
-
-    .quiz-card h1 {
-        font-size: 20px;
-    }
-
-    .actions .btn {
-        flex: 1;
-    }
-
-    .stats {
-        gap: 45px;
-    }
-
-    /* MY QUESTIONS ON MOBILE */
-
-    #questionsList .saved-item {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        padding: 18px;
-    }
-
-    #questionsList .item-actions {
-        width: 100% !important;
-        justify-content: flex-end;
-    }
-
-    #questionsList .item-actions .mini-btn {
-        flex: 1 !important;
-    }
-
-    /* ALERT ON MOBILE */
-
-    .custom-alert-box {
-        max-width: 340px;
-        padding: 28px 22px;
-    }
-
-    .custom-alert-box h2 {
-        font-size: 20px;
-    }
-}
-
-/* ======================================
-   CUSTOM ALERT MODAL
-====================================== */
+/* CUSTOM ALERT MODAL */
 
 .custom-alert-overlay {
     position: fixed;
@@ -1058,9 +891,124 @@ footer {
         opacity: 0;
         transform: scale(0.85) translateY(15px);
     }
-
     to {
         opacity: 1;
         transform: scale(1) translateY(0);
+    }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+
+    .topbar {
+        height: 64px;
+        padding: 0 17px;
+    }
+
+    .brand {
+        font-size: 19px;
+    }
+
+    nav {
+        gap: 3px;
+    }
+
+    nav a {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .container {
+        margin: 28px auto 45px;
+    }
+
+    .home-container {
+        margin: 30px auto;
+    }
+
+    .hero {
+        padding: 45px 20px;
+    }
+
+    .hero h1 {
+        letter-spacing: -4px;
+    }
+
+    .hero h2 {
+        font-size: 17px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-head h1 {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .saved-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .item-actions {
+        width: 100%;
+    }
+
+    .item-actions button {
+        flex: 1;
+    }
+
+    .list-head {
+        align-items: flex-start;
+    }
+
+    .quiz-card h1 {
+        font-size: 20px;
+    }
+
+    .actions .btn {
+        flex: 1;
+    }
+
+    .stats {
+        gap: 45px;
+    }
+
+    /* MY QUESTIONS ON MOBILE */
+
+    #questionsList .question-item {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+    }
+
+    #questionsList .item-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    #questionsList .item-actions .mini-btn {
+        flex: 0 0 auto;
+    }
+
+    /* ALERT ON MOBILE */
+
+    .custom-alert-box {
+        max-width: 340px;
+        padding: 28px 22px;
+    }
+
+    .custom-alert-box h2 {
+        font-size: 20px;
     }
 }
