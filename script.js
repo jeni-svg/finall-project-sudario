@@ -1,7 +1,7 @@
 
 // ======================================
-// MINDSET - SINGLE PAGE JAVASCRIPT
-// WITH AUTOMATIC GUEST DATA CLEANUP
+// MINDSET - MULTI-PAGE JAVASCRIPT
+// WITH PERMANENT GUEST DATA STORAGE
 // ======================================
 
 const $ = id => document.getElementById(id);
@@ -91,43 +91,6 @@ function normalize(value) {
 }
 
 // ======================================
-// AUTOMATIC GUEST DATA CLEANUP
-// ======================================
-
-function clearGuestData() {
-    localStorage.removeItem("mindsetQuestions");
-    localStorage.removeItem("mindsetNotes");
-
-    editingNoteId = "";
-    editingQuestionId = "";
-
-    quizQuestions = [];
-    quizResults = [];
-    quizIndex = 0;
-    answered = false;
-
-    $("questionCount").textContent = "0";
-    $("noteCount").textContent = "0";
-
-    $("questionsList").innerHTML = `
-        <div class="empty">
-            No questions saved yet.
-            Create your first question!
-        </div>
-    `;
-
-    $("notesList").innerHTML = `
-        <div class="empty">
-            You don't have any notes yet.
-            Click Add Note to get started.
-        </div>
-    `;
-
-    resetQuestionForm();
-    resetNoteForm();
-}
-
-// ======================================
 // GLOBAL VARIABLES
 // ======================================
 
@@ -145,39 +108,54 @@ let answered = false;
 
 function showPage(pageId) {
 
-    if (pageId === "home") {
-        clearGuestData();
+    const targetPage = document.getElementById(pageId);
+
+    if (!targetPage) {
+        console.error("Page not found:", pageId);
+        return;
     }
 
+    // Show selected page only
     document.querySelectorAll(".page").forEach(page => {
         page.classList.toggle("active", page.id === pageId);
     });
 
+    // Update navigation
     document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.toggle("active", link.dataset.page === pageId);
+        link.classList.toggle(
+            "active",
+            link.dataset.page === pageId
+        );
     });
 
+    // Close login modal
     $("loginModal").classList.add("hidden");
 
+    // Refresh dashboard counts
     if (pageId === "dashboard") {
         updateCounts();
     }
 
+    // Refresh question list
     if (pageId === "myQuestions") {
         renderQuestions();
     }
 
+    // Refresh notes list
     if (pageId === "myNotes") {
         renderNotes();
     }
 
+    // Scroll to top
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
 }
 
-// Navigation buttons
+// ======================================
+// NAVIGATION BUTTONS
+// ======================================
 
 document.addEventListener("click", event => {
 
@@ -200,6 +178,7 @@ document.addEventListener("click", event => {
 // ======================================
 
 function updateCounts() {
+
     $("questionCount").textContent =
         getData("mindsetQuestions").length;
 
@@ -218,6 +197,7 @@ function getQuestionType() {
 }
 
 function updateChoices() {
+
     $("choicesWrap").classList.toggle(
         "hidden",
         getQuestionType() !== "multiple"
@@ -225,7 +205,9 @@ function updateChoices() {
 }
 
 document.querySelectorAll('input[name="qtype"]').forEach(input => {
+
     input.addEventListener("change", updateChoices);
+
 });
 
 // ======================================
@@ -237,6 +219,7 @@ function openQuestionForm(id = "") {
     editingQuestionId = id;
 
     const questions = getData("mindsetQuestions");
+
     const question = questions.find(item => item.id === id);
 
     $("questionHeading").innerHTML = question
@@ -244,10 +227,13 @@ function openQuestionForm(id = "") {
         : 'Create Question<span>.</span>';
 
     $("questionText").value = question?.question || "";
+
     $("correctAnswer").value = question?.answer || "";
 
     document.querySelectorAll(".choice").forEach((input, index) => {
+
         input.value = question?.choices?.[index] || "";
+
     });
 
     document.querySelector(
@@ -257,8 +243,13 @@ function openQuestionForm(id = "") {
     $("questionMessage").textContent = "";
 
     updateChoices();
+
     showPage("createQuestion");
 }
+
+// ======================================
+// RESET QUESTION FORM
+// ======================================
 
 function resetQuestionForm() {
 
@@ -268,6 +259,7 @@ function resetQuestionForm() {
         'Create Question<span>.</span>';
 
     $("questionText").value = "";
+
     $("correctAnswer").value = "";
 
     document.querySelectorAll(".choice").forEach(input => {
@@ -283,11 +275,14 @@ function resetQuestionForm() {
     updateChoices();
 }
 
-// Save Question
+// ======================================
+// SAVE QUESTION
+// ======================================
 
 $("saveQuestion").addEventListener("click", () => {
 
     const questionText = $("questionText").value.trim();
+
     const type = getQuestionType();
 
     const choices = [...document.querySelectorAll(".choice")]
@@ -296,20 +291,25 @@ $("saveQuestion").addEventListener("click", () => {
     const answer = $("correctAnswer").value.trim();
 
     if (!questionText || !answer) {
+
         $("questionMessage").textContent =
             "Please complete your question and correct answer.";
+
         return;
     }
 
     if (type === "multiple" && choices.some(choice => !choice)) {
+
         $("questionMessage").textContent =
             "Please complete all four answer choices.";
+
         return;
     }
 
     if (type === "multiple") {
 
         const answerLetter = answer.toUpperCase();
+
         const validLetter = ["A", "B", "C", "D"].includes(answerLetter);
 
         const validText = choices.some(choice =>
@@ -317,8 +317,10 @@ $("saveQuestion").addEventListener("click", () => {
         );
 
         if (!validLetter && !validText) {
+
             $("questionMessage").textContent =
                 "Enter A, B, C, D, or the exact text of a choice.";
+
             return;
         }
     }
@@ -326,11 +328,17 @@ $("saveQuestion").addEventListener("click", () => {
     const list = getData("mindsetQuestions");
 
     const newQuestion = {
+
         id: editingQuestionId || Date.now().toString(),
+
         question: questionText,
+
         type: type,
+
         choices: type === "multiple" ? choices : [],
+
         answer: answer
+
     };
 
     const index = list.findIndex(
@@ -338,15 +346,21 @@ $("saveQuestion").addEventListener("click", () => {
     );
 
     if (index !== -1) {
+
         list[index] = newQuestion;
+
     } else {
+
         list.unshift(newQuestion);
+
     }
 
     saveData("mindsetQuestions", list);
 
     resetQuestionForm();
+
     updateCounts();
+
     renderQuestions();
 
     showAlert(
@@ -356,6 +370,7 @@ $("saveQuestion").addEventListener("click", () => {
     );
 
     showPage("myQuestions");
+
 });
 
 // ======================================
@@ -367,12 +382,14 @@ function renderQuestions() {
     const questions = getData("mindsetQuestions");
 
     if (questions.length === 0) {
+
         $("questionsList").innerHTML = `
             <div class="empty">
                 No questions saved yet.
                 Create your first question!
             </div>
         `;
+
         return;
     }
 
@@ -428,18 +445,24 @@ function renderQuestions() {
 
             </article>
         `;
+
     }).join("");
 }
 
-// Edit and delete questions
+// ======================================
+// EDIT AND DELETE QUESTIONS
+// ======================================
 
 $("questionsList").addEventListener("click", event => {
 
     const editButton = event.target.closest("[data-edit-question]");
+
     const deleteButton = event.target.closest("[data-delete-question]");
 
     if (editButton) {
+
         openQuestionForm(editButton.dataset.editQuestion);
+
     }
 
     if (deleteButton) {
@@ -448,6 +471,7 @@ $("questionsList").addEventListener("click", event => {
 
         showConfirm(
             "Are you sure you want to delete this question?",
+
             () => {
 
                 const list = getData("mindsetQuestions")
@@ -456,6 +480,7 @@ $("questionsList").addEventListener("click", event => {
                 saveData("mindsetQuestions", list);
 
                 renderQuestions();
+
                 updateCounts();
 
                 showAlert(
@@ -463,10 +488,13 @@ $("questionsList").addEventListener("click", event => {
                     "Question Deleted!",
                     "✓"
                 );
+
             },
+
             "Delete Question?"
         );
     }
+
 });
 
 // ======================================
@@ -478,6 +506,7 @@ function openNoteForm(id = "") {
     editingNoteId = id;
 
     const notes = getData("mindsetNotes");
+
     const note = notes.find(item => item.id === id);
 
     $("noteHeading").innerHTML = note
@@ -485,12 +514,17 @@ function openNoteForm(id = "") {
         : 'Note Something<span>.</span>';
 
     $("noteTitle").value = note?.title || "";
+
     $("noteBody").value = note?.body || "";
 
     $("noteMessage").textContent = "";
 
     showPage("notes");
 }
+
+// ======================================
+// RESET NOTE FORM
+// ======================================
 
 function resetNoteForm() {
 
@@ -500,25 +534,32 @@ function resetNoteForm() {
         'Note Something<span>.</span>';
 
     $("noteTitle").value = "";
+
     $("noteBody").value = "";
 
     $("noteMessage").textContent = "";
 }
 
-// Save note
+// ======================================
+// SAVE NOTE
+// ======================================
 
 $("saveNote").addEventListener("click", () => {
 
     const title = $("noteTitle").value.trim();
+
     const body = $("noteBody").value.trim();
 
     if (!title && !body) {
+
         $("noteMessage").textContent =
             "Please write something first.";
+
         return;
     }
 
     const list = getData("mindsetNotes");
+
     const isEditing = Boolean(editingNoteId);
 
     if (editingNoteId) {
@@ -528,37 +569,52 @@ $("saveNote").addEventListener("click", () => {
         );
 
         if (index !== -1) {
+
             list[index].title = title || "Untitled Note";
+
             list[index].body = body;
+
         }
 
     } else {
 
         list.unshift({
+
             id: Date.now().toString(),
+
             title: title || "Untitled Note",
+
             body: body
+
         });
+
     }
 
     saveData("mindsetNotes", list);
 
     resetNoteForm();
+
     updateCounts();
+
     renderNotes();
 
     showAlert(
         isEditing
             ? "Your note has been updated successfully!"
             : "Your note has been saved successfully!",
+
         isEditing ? "Note Updated!" : "Note Saved!",
+
         "✓"
     );
 
     showPage("myNotes");
+
 });
 
-// Delete note from editor
+// ======================================
+// DELETE NOTE FROM EDITOR
+// ======================================
 
 $("deleteNote").addEventListener("click", () => {
 
@@ -575,6 +631,7 @@ $("deleteNote").addEventListener("click", () => {
 
     showConfirm(
         "Are you sure you want to delete this note?",
+
         () => {
 
             const list = getData("mindsetNotes")
@@ -583,7 +640,9 @@ $("deleteNote").addEventListener("click", () => {
             saveData("mindsetNotes", list);
 
             resetNoteForm();
+
             updateCounts();
+
             renderNotes();
 
             showPage("myNotes");
@@ -593,12 +652,17 @@ $("deleteNote").addEventListener("click", () => {
                 "Note Deleted!",
                 "✓"
             );
+
         },
+
         "Delete Note?"
     );
+
 });
 
-// New note
+// ======================================
+// NEW NOTE
+// ======================================
 
 $("clearNote").addEventListener("click", () => {
 
@@ -606,6 +670,7 @@ $("clearNote").addEventListener("click", () => {
 
     $("noteMessage").textContent =
         "Ready for a new note.";
+
 });
 
 // ======================================
@@ -617,12 +682,14 @@ function renderNotes() {
     const notes = getData("mindsetNotes");
 
     if (notes.length === 0) {
+
         $("notesList").innerHTML = `
             <div class="empty">
                 You don't have any notes yet.
                 Click Add Note to get started.
             </div>
         `;
+
         return;
     }
 
@@ -631,8 +698,11 @@ function renderNotes() {
         <article class="saved-item">
 
             <div>
+
                 <h3>${escapeHTML(note.title)}</h3>
+
                 <p>${escapeHTML(note.body)}</p>
+
             </div>
 
             <div class="item-actions">
@@ -652,17 +722,23 @@ function renderNotes() {
         </article>
 
     `).join("");
+
 }
 
-// Edit and delete notes
+// ======================================
+// EDIT AND DELETE NOTES
+// ======================================
 
 $("notesList").addEventListener("click", event => {
 
     const editButton = event.target.closest("[data-edit-note]");
+
     const deleteButton = event.target.closest("[data-delete-note]");
 
     if (editButton) {
+
         openNoteForm(editButton.dataset.editNote);
+
     }
 
     if (deleteButton) {
@@ -671,6 +747,7 @@ $("notesList").addEventListener("click", event => {
 
         showConfirm(
             "Are you sure you want to delete this note?",
+
             () => {
 
                 const list = getData("mindsetNotes")
@@ -679,6 +756,7 @@ $("notesList").addEventListener("click", event => {
                 saveData("mindsetNotes", list);
 
                 renderNotes();
+
                 updateCounts();
 
                 showAlert(
@@ -686,10 +764,14 @@ $("notesList").addEventListener("click", event => {
                     "Note Deleted!",
                     "✓"
                 );
+
             },
+
             "Delete Note?"
         );
+
     }
+
 });
 
 // ======================================
@@ -716,11 +798,15 @@ function startQuiz() {
     );
 
     quizIndex = 0;
+
     quizResults = [];
+
     answered = false;
 
     renderQuiz();
+
     showPage("quiz");
+
 }
 
 // ======================================
@@ -736,10 +822,13 @@ function renderQuiz() {
     answered = false;
 
     $("quizQuestion").textContent = question.question;
+
     $("quizMessage").textContent = "";
+
     $("quizMessage").style.color = "";
 
     $("checkAnswer").disabled = false;
+
     $("nextQuestion").disabled = true;
 
     $("nextQuestion").textContent =
@@ -763,6 +852,7 @@ function renderQuiz() {
     if (question.type === "multiple") {
 
         $("identifyWrap").classList.add("hidden");
+
         $("quizChoices").classList.remove("hidden");
 
         $("quizChoices").innerHTML = question.choices.map(
@@ -787,8 +877,11 @@ function renderQuiz() {
     } else {
 
         $("quizChoices").classList.add("hidden");
+
         $("identifyWrap").classList.remove("hidden");
+
     }
+
 }
 
 // ======================================
@@ -830,6 +923,7 @@ function checkQuizAnswer() {
 
             return;
         }
+
     }
 
     const answerIndex = "ABCD".indexOf(
@@ -845,10 +939,15 @@ function checkQuizAnswer() {
         normalize(selectedAnswer) === normalize(correctAnswer);
 
     quizResults.push({
+
         question: question.question,
+
         selected: selectedAnswer,
+
         correct: correctAnswer,
+
         isCorrect: isCorrect
+
     });
 
     answered = true;
@@ -866,6 +965,7 @@ function checkQuizAnswer() {
             "Incorrect. Check the correct answer in your results.";
 
         $("quizMessage").style.color = "#c94b3e";
+
     }
 
     if (question.type === "multiple") {
@@ -877,20 +977,28 @@ function checkQuizAnswer() {
             if (
                 normalize(input.value) === normalize(correctAnswer)
             ) {
+
                 label.classList.add("correct-answer");
+
             }
 
             if (
                 input.checked &&
                 normalize(input.value) !== normalize(correctAnswer)
             ) {
+
                 label.classList.add("wrong-answer");
+
             }
+
         });
+
     }
 
     $("checkAnswer").disabled = true;
+
     $("nextQuestion").disabled = false;
+
 }
 
 $("checkAnswer").addEventListener("click", checkQuizAnswer);
@@ -906,13 +1014,17 @@ $("nextQuestion").addEventListener("click", () => {
     if (quizIndex < quizQuestions.length - 1) {
 
         quizIndex++;
+
         renderQuiz();
 
     } else {
 
         renderResults();
+
         showPage("result");
+
     }
+
 });
 
 // ======================================
@@ -933,6 +1045,7 @@ function renderResults() {
         ` / ${quizResults.length}`;
 
     $("correct").textContent = correctCount;
+
     $("wrong").textContent = wrongCount;
 
     if (quizResults.length === 0) {
@@ -977,6 +1090,7 @@ function renderResults() {
 
         `
     ).join("");
+
 }
 
 // ======================================
@@ -994,27 +1108,25 @@ document.addEventListener("click", event => {
     if (action === "create-question") {
 
         resetQuestionForm();
+
         openQuestionForm();
+
     }
 
     if (action === "new-note") {
 
         resetNoteForm();
+
         showPage("notes");
+
     }
 
     if (action === "start-quiz") {
 
         startQuiz();
+
     }
-});
 
-// ======================================
-// CLEAR DATA WHEN LEAVING WEBSITE
-// ======================================
-
-window.addEventListener("pagehide", () => {
-    clearGuestData();
 });
 
 // ======================================
@@ -1022,7 +1134,12 @@ window.addEventListener("pagehide", () => {
 // ======================================
 
 updateCounts();
+
 renderQuestions();
+
 renderNotes();
+
 updateChoices();
-showPage("home");
+
+// Open Dashboard automatically in app.html
+showPage("dashboard");

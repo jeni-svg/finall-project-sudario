@@ -23,8 +23,7 @@ Students create and manage their own notes and questions to take interactive qui
 - **Quiz Result**: Shows the final score, correct and wrong counts, selected answers, and correct answers, with options to try again or return to the dashboard.
 
 ## Team
-<!-- Name – role. Example: Juan Dela Cruz – Developer -->
-- 
+Jennifer Sudario
 
 ## Live Link
 <!-- Add your GitHub Pages link once deployed. -->
