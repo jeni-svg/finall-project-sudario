@@ -1,7 +1,8 @@
 
 // ======================================
 // MINDSET - MULTI-PAGE JAVASCRIPT
-// WITH PERMANENT GUEST DATA STORAGE
+// WITH AUTOMATIC GUEST DATA CLEANUP
+// SESSION STORAGE VERSION
 // ======================================
 
 const $ = id => document.getElementById(id);
@@ -58,20 +59,30 @@ $("alertCancel").addEventListener("click", () => {
 });
 
 // ======================================
-// LOCAL STORAGE
+// SESSION STORAGE
 // ======================================
 
 function getData(key) {
     try {
-        return JSON.parse(localStorage.getItem(key) || "[]");
+        return JSON.parse(sessionStorage.getItem(key) || "[]");
     } catch {
         return [];
     }
 }
 
 function saveData(key, data) {
-    localStorage.setItem(key, JSON.stringify(data));
+    sessionStorage.setItem(key, JSON.stringify(data));
 }
+
+// ======================================
+// CLEAR OLD PERMANENT GUEST DATA
+// ======================================
+
+// Remove previously saved permanent guest records.
+// This prevents old localStorage records from being reused.
+
+localStorage.removeItem("mindsetNotes");
+localStorage.removeItem("mindsetQuestions");
 
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
@@ -107,7 +118,6 @@ let answered = false;
 // ======================================
 
 function showPage(pageId) {
-
     const targetPage = document.getElementById(pageId);
 
     if (!targetPage) {
@@ -115,12 +125,10 @@ function showPage(pageId) {
         return;
     }
 
-    // Show selected page only
     document.querySelectorAll(".page").forEach(page => {
         page.classList.toggle("active", page.id === pageId);
     });
 
-    // Update navigation
     document.querySelectorAll(".nav-link").forEach(link => {
         link.classList.toggle(
             "active",
@@ -128,25 +136,20 @@ function showPage(pageId) {
         );
     });
 
-    // Close login modal
     $("loginModal").classList.add("hidden");
 
-    // Refresh dashboard counts
     if (pageId === "dashboard") {
         updateCounts();
     }
 
-    // Refresh question list
     if (pageId === "myQuestions") {
         renderQuestions();
     }
 
-    // Refresh notes list
     if (pageId === "myNotes") {
         renderNotes();
     }
 
-    // Scroll to top
     window.scrollTo({
         top: 0,
         behavior: "smooth"
@@ -158,7 +161,6 @@ function showPage(pageId) {
 // ======================================
 
 document.addEventListener("click", event => {
-
     const pageButton = event.target.closest("[data-page]");
     const goButton = event.target.closest("[data-go]");
 
@@ -178,7 +180,6 @@ document.addEventListener("click", event => {
 // ======================================
 
 function updateCounts() {
-
     $("questionCount").textContent =
         getData("mindsetQuestions").length;
 
@@ -197,7 +198,6 @@ function getQuestionType() {
 }
 
 function updateChoices() {
-
     $("choicesWrap").classList.toggle(
         "hidden",
         getQuestionType() !== "multiple"
@@ -205,9 +205,7 @@ function updateChoices() {
 }
 
 document.querySelectorAll('input[name="qtype"]').forEach(input => {
-
     input.addEventListener("change", updateChoices);
-
 });
 
 // ======================================
@@ -215,11 +213,9 @@ document.querySelectorAll('input[name="qtype"]').forEach(input => {
 // ======================================
 
 function openQuestionForm(id = "") {
-
     editingQuestionId = id;
 
     const questions = getData("mindsetQuestions");
-
     const question = questions.find(item => item.id === id);
 
     $("questionHeading").innerHTML = question
@@ -227,13 +223,10 @@ function openQuestionForm(id = "") {
         : 'Create Question<span>.</span>';
 
     $("questionText").value = question?.question || "";
-
     $("correctAnswer").value = question?.answer || "";
 
     document.querySelectorAll(".choice").forEach((input, index) => {
-
         input.value = question?.choices?.[index] || "";
-
     });
 
     document.querySelector(
@@ -243,7 +236,6 @@ function openQuestionForm(id = "") {
     $("questionMessage").textContent = "";
 
     updateChoices();
-
     showPage("createQuestion");
 }
 
@@ -252,14 +244,12 @@ function openQuestionForm(id = "") {
 // ======================================
 
 function resetQuestionForm() {
-
     editingQuestionId = "";
 
     $("questionHeading").innerHTML =
         'Create Question<span>.</span>';
 
     $("questionText").value = "";
-
     $("correctAnswer").value = "";
 
     document.querySelectorAll(".choice").forEach(input => {
@@ -280,9 +270,7 @@ function resetQuestionForm() {
 // ======================================
 
 $("saveQuestion").addEventListener("click", () => {
-
     const questionText = $("questionText").value.trim();
-
     const type = getQuestionType();
 
     const choices = [...document.querySelectorAll(".choice")]
@@ -291,23 +279,18 @@ $("saveQuestion").addEventListener("click", () => {
     const answer = $("correctAnswer").value.trim();
 
     if (!questionText || !answer) {
-
         $("questionMessage").textContent =
             "Please complete your question and correct answer.";
-
         return;
     }
 
     if (type === "multiple" && choices.some(choice => !choice)) {
-
         $("questionMessage").textContent =
             "Please complete all four answer choices.";
-
         return;
     }
 
     if (type === "multiple") {
-
         const answerLetter = answer.toUpperCase();
 
         const validLetter = ["A", "B", "C", "D"].includes(answerLetter);
@@ -317,10 +300,8 @@ $("saveQuestion").addEventListener("click", () => {
         );
 
         if (!validLetter && !validText) {
-
             $("questionMessage").textContent =
                 "Enter A, B, C, D, or the exact text of a choice.";
-
             return;
         }
     }
@@ -328,17 +309,11 @@ $("saveQuestion").addEventListener("click", () => {
     const list = getData("mindsetQuestions");
 
     const newQuestion = {
-
         id: editingQuestionId || Date.now().toString(),
-
         question: questionText,
-
         type: type,
-
         choices: type === "multiple" ? choices : [],
-
         answer: answer
-
     };
 
     const index = list.findIndex(
@@ -346,21 +321,15 @@ $("saveQuestion").addEventListener("click", () => {
     );
 
     if (index !== -1) {
-
         list[index] = newQuestion;
-
     } else {
-
         list.unshift(newQuestion);
-
     }
 
     saveData("mindsetQuestions", list);
 
     resetQuestionForm();
-
     updateCounts();
-
     renderQuestions();
 
     showAlert(
@@ -370,7 +339,6 @@ $("saveQuestion").addEventListener("click", () => {
     );
 
     showPage("myQuestions");
-
 });
 
 // ======================================
@@ -378,32 +346,26 @@ $("saveQuestion").addEventListener("click", () => {
 // ======================================
 
 function renderQuestions() {
-
     const questions = getData("mindsetQuestions");
 
     if (questions.length === 0) {
-
         $("questionsList").innerHTML = `
             <div class="empty">
                 No questions saved yet.
                 Create your first question!
             </div>
         `;
-
         return;
     }
 
     $("questionsList").innerHTML = questions.map((question, index) => {
-
         const choices = Array.isArray(question.choices)
             ? question.choices
             : [];
 
         return `
             <article class="saved-item question-item">
-
                 <div class="question-info">
-
                     <h3>
                         ${index + 1}. ${escapeHTML(question.question)}
                     </h3>
@@ -426,11 +388,9 @@ function renderQuestions() {
                             ${choices.map(choice => escapeHTML(choice)).join(" | ")}
                         </p>
                     ` : ""}
-
                 </div>
 
                 <div class="item-actions">
-
                     <button class="mini-btn"
                         data-edit-question="${escapeHTML(question.id)}">
                         Edit
@@ -440,12 +400,9 @@ function renderQuestions() {
                         data-delete-question="${escapeHTML(question.id)}">
                         Delete
                     </button>
-
                 </div>
-
             </article>
         `;
-
     }).join("");
 }
 
@@ -454,33 +411,25 @@ function renderQuestions() {
 // ======================================
 
 $("questionsList").addEventListener("click", event => {
-
     const editButton = event.target.closest("[data-edit-question]");
-
     const deleteButton = event.target.closest("[data-delete-question]");
 
     if (editButton) {
-
         openQuestionForm(editButton.dataset.editQuestion);
-
     }
 
     if (deleteButton) {
-
         const id = deleteButton.dataset.deleteQuestion;
 
         showConfirm(
             "Are you sure you want to delete this question?",
-
             () => {
-
                 const list = getData("mindsetQuestions")
                     .filter(question => question.id !== id);
 
                 saveData("mindsetQuestions", list);
 
                 renderQuestions();
-
                 updateCounts();
 
                 showAlert(
@@ -488,13 +437,10 @@ $("questionsList").addEventListener("click", event => {
                     "Question Deleted!",
                     "✓"
                 );
-
             },
-
             "Delete Question?"
         );
     }
-
 });
 
 // ======================================
@@ -502,11 +448,9 @@ $("questionsList").addEventListener("click", event => {
 // ======================================
 
 function openNoteForm(id = "") {
-
     editingNoteId = id;
 
     const notes = getData("mindsetNotes");
-
     const note = notes.find(item => item.id === id);
 
     $("noteHeading").innerHTML = note
@@ -514,9 +458,7 @@ function openNoteForm(id = "") {
         : 'Note Something<span>.</span>';
 
     $("noteTitle").value = note?.title || "";
-
     $("noteBody").value = note?.body || "";
-
     $("noteMessage").textContent = "";
 
     showPage("notes");
@@ -527,16 +469,13 @@ function openNoteForm(id = "") {
 // ======================================
 
 function resetNoteForm() {
-
     editingNoteId = "";
 
     $("noteHeading").innerHTML =
         'Note Something<span>.</span>';
 
     $("noteTitle").value = "";
-
     $("noteBody").value = "";
-
     $("noteMessage").textContent = "";
 }
 
@@ -545,71 +484,50 @@ function resetNoteForm() {
 // ======================================
 
 $("saveNote").addEventListener("click", () => {
-
     const title = $("noteTitle").value.trim();
-
     const body = $("noteBody").value.trim();
 
     if (!title && !body) {
-
         $("noteMessage").textContent =
             "Please write something first.";
-
         return;
     }
 
     const list = getData("mindsetNotes");
-
     const isEditing = Boolean(editingNoteId);
 
     if (editingNoteId) {
-
         const index = list.findIndex(
             note => note.id === editingNoteId
         );
 
         if (index !== -1) {
-
             list[index].title = title || "Untitled Note";
-
             list[index].body = body;
-
         }
-
     } else {
-
         list.unshift({
-
             id: Date.now().toString(),
-
             title: title || "Untitled Note",
-
             body: body
-
         });
-
     }
 
     saveData("mindsetNotes", list);
 
     resetNoteForm();
-
     updateCounts();
-
     renderNotes();
 
     showAlert(
         isEditing
             ? "Your note has been updated successfully!"
             : "Your note has been saved successfully!",
-
         isEditing ? "Note Updated!" : "Note Saved!",
-
         "✓"
     );
 
     showPage("myNotes");
-
 });
 
 // ======================================
@@ -617,34 +535,26 @@ $("saveNote").addEventListener("click", () => {
 // ======================================
 
 $("deleteNote").addEventListener("click", () => {
-
     if (!editingNoteId) {
-
         showAlert(
             "There is no saved note to delete.",
             "No Saved Note",
             "!"
         );
-
         return;
     }
 
     showConfirm(
         "Are you sure you want to delete this note?",
-
         () => {
-
             const list = getData("mindsetNotes")
                 .filter(note => note.id !== editingNoteId);
 
             saveData("mindsetNotes", list);
 
             resetNoteForm();
-
             updateCounts();
-
             renderNotes();
-
             showPage("myNotes");
 
             showAlert(
@@ -652,12 +562,9 @@ $("deleteNote").addEventListener("click", () => {
                 "Note Deleted!",
                 "✓"
             );
-
         },
-
         "Delete Note?"
     );
-
 });
 
 // ======================================
@@ -665,12 +572,10 @@ $("deleteNote").addEventListener("click", () => {
 // ======================================
 
 $("clearNote").addEventListener("click", () => {
-
     resetNoteForm();
 
     $("noteMessage").textContent =
         "Ready for a new note.";
-
 });
 
 // ======================================
@@ -678,35 +583,26 @@ $("clearNote").addEventListener("click", () => {
 // ======================================
 
 function renderNotes() {
-
     const notes = getData("mindsetNotes");
 
     if (notes.length === 0) {
-
         $("notesList").innerHTML = `
             <div class="empty">
                 You don't have any notes yet.
                 Click Add Note to get started.
             </div>
         `;
-
         return;
     }
 
     $("notesList").innerHTML = notes.map(note => `
-
         <article class="saved-item">
-
             <div>
-
                 <h3>${escapeHTML(note.title)}</h3>
-
                 <p>${escapeHTML(note.body)}</p>
-
             </div>
 
             <div class="item-actions">
-
                 <button class="mini-btn"
                     data-edit-note="${escapeHTML(note.id)}">
                     Edit
@@ -716,13 +612,9 @@ function renderNotes() {
                     data-delete-note="${escapeHTML(note.id)}">
                     Delete
                 </button>
-
             </div>
-
         </article>
-
     `).join("");
-
 }
 
 // ======================================
@@ -730,33 +622,25 @@ function renderNotes() {
 // ======================================
 
 $("notesList").addEventListener("click", event => {
-
     const editButton = event.target.closest("[data-edit-note]");
-
     const deleteButton = event.target.closest("[data-delete-note]");
 
     if (editButton) {
-
         openNoteForm(editButton.dataset.editNote);
-
     }
 
     if (deleteButton) {
-
         const id = deleteButton.dataset.deleteNote;
 
         showConfirm(
             "Are you sure you want to delete this note?",
-
             () => {
-
                 const list = getData("mindsetNotes")
                     .filter(note => note.id !== id);
 
                 saveData("mindsetNotes", list);
 
                 renderNotes();
-
                 updateCounts();
 
                 showAlert(
@@ -764,14 +648,10 @@ $("notesList").addEventListener("click", event => {
                     "Note Deleted!",
                     "✓"
                 );
-
             },
-
             "Delete Note?"
         );
-
     }
-
 });
 
 // ======================================
@@ -779,17 +659,14 @@ $("notesList").addEventListener("click", event => {
 // ======================================
 
 function startQuiz() {
-
     const questions = getData("mindsetQuestions");
 
     if (questions.length === 0) {
-
         showAlert(
             "Please create questions before starting a quiz.",
             "No Questions Available",
             "!"
         );
-
         return;
     }
 
@@ -798,15 +675,11 @@ function startQuiz() {
     );
 
     quizIndex = 0;
-
     quizResults = [];
-
     answered = false;
 
     renderQuiz();
-
     showPage("quiz");
-
 }
 
 // ======================================
@@ -814,7 +687,6 @@ function startQuiz() {
 // ======================================
 
 function renderQuiz() {
-
     const question = quizQuestions[quizIndex];
 
     if (!question) return;
@@ -822,13 +694,10 @@ function renderQuiz() {
     answered = false;
 
     $("quizQuestion").textContent = question.question;
-
     $("quizMessage").textContent = "";
-
     $("quizMessage").style.color = "";
 
     $("checkAnswer").disabled = false;
-
     $("nextQuestion").disabled = true;
 
     $("nextQuestion").textContent =
@@ -850,16 +719,12 @@ function renderQuiz() {
     $("typedAnswer").value = "";
 
     if (question.type === "multiple") {
-
         $("identifyWrap").classList.add("hidden");
-
         $("quizChoices").classList.remove("hidden");
 
         $("quizChoices").innerHTML = question.choices.map(
             (choice, index) => `
-
                 <label class="quiz-choice">
-
                     <input
                         type="radio"
                         name="quizChoice"
@@ -868,20 +733,13 @@ function renderQuiz() {
                     <b>${String.fromCharCode(65 + index)}.</b>
 
                     ${escapeHTML(choice)}
-
                 </label>
-
             `
         ).join("");
-
     } else {
-
         $("quizChoices").classList.add("hidden");
-
         $("identifyWrap").classList.remove("hidden");
-
     }
-
 }
 
 // ======================================
@@ -889,7 +747,6 @@ function renderQuiz() {
 // ======================================
 
 function checkQuizAnswer() {
-
     if (answered) return;
 
     const question = quizQuestions[quizIndex];
@@ -897,33 +754,25 @@ function checkQuizAnswer() {
     let selectedAnswer = "";
 
     if (question.type === "multiple") {
-
         const selected = document.querySelector(
             'input[name="quizChoice"]:checked'
         );
 
         if (!selected) {
-
             $("quizMessage").textContent =
                 "Please select your answer first.";
-
             return;
         }
 
         selectedAnswer = selected.value;
-
     } else {
-
         selectedAnswer = $("typedAnswer").value.trim();
 
         if (!selectedAnswer) {
-
             $("quizMessage").textContent =
                 "Please type your answer first.";
-
             return;
         }
-
     }
 
     const answerIndex = "ABCD".indexOf(
@@ -939,66 +788,47 @@ function checkQuizAnswer() {
         normalize(selectedAnswer) === normalize(correctAnswer);
 
     quizResults.push({
-
         question: question.question,
-
         selected: selectedAnswer,
-
         correct: correctAnswer,
-
         isCorrect: isCorrect
-
     });
 
     answered = true;
 
     if (isCorrect) {
-
         $("quizMessage").textContent =
             "Correct! Well done!";
 
         $("quizMessage").style.color = "#24834b";
-
     } else {
-
         $("quizMessage").textContent =
             "Incorrect. Check the correct answer in your results.";
 
         $("quizMessage").style.color = "#c94b3e";
-
     }
 
     if (question.type === "multiple") {
-
         document.querySelectorAll(".quiz-choice").forEach(label => {
-
             const input = label.querySelector("input");
 
             if (
                 normalize(input.value) === normalize(correctAnswer)
             ) {
-
                 label.classList.add("correct-answer");
-
             }
 
             if (
                 input.checked &&
                 normalize(input.value) !== normalize(correctAnswer)
             ) {
-
                 label.classList.add("wrong-answer");
-
             }
-
         });
-
     }
 
     $("checkAnswer").disabled = true;
-
     $("nextQuestion").disabled = false;
-
 }
 
 $("checkAnswer").addEventListener("click", checkQuizAnswer);
@@ -1008,23 +838,15 @@ $("checkAnswer").addEventListener("click", checkQuizAnswer);
 // ======================================
 
 $("nextQuestion").addEventListener("click", () => {
-
     if (!answered) return;
 
     if (quizIndex < quizQuestions.length - 1) {
-
         quizIndex++;
-
         renderQuiz();
-
     } else {
-
         renderResults();
-
         showPage("result");
-
     }
-
 });
 
 // ======================================
@@ -1032,7 +854,6 @@ $("nextQuestion").addEventListener("click", () => {
 // ======================================
 
 function renderResults() {
-
     const correctCount = quizResults.filter(
         result => result.isCorrect
     ).length;
@@ -1045,25 +866,20 @@ function renderResults() {
         ` / ${quizResults.length}`;
 
     $("correct").textContent = correctCount;
-
     $("wrong").textContent = wrongCount;
 
     if (quizResults.length === 0) {
-
         $("reviewList").innerHTML = `
             <div class="empty">
                 No quiz results found.
             </div>
         `;
-
         return;
     }
 
     $("reviewList").innerHTML = quizResults.map(
         (result, index) => `
-
             <article class="review-item">
-
                 <h3>
                     ${index + 1}. ${escapeHTML(result.question)}
                 </h3>
@@ -1073,24 +889,17 @@ function renderResults() {
                         ? "right-answer"
                         : "wrong-answer-text"
                 }">
-
                     Your Answer:
                     ${escapeHTML(result.selected)}
-
                 </p>
 
                 <p class="right-answer">
-
                     Correct Answer:
                     ${escapeHTML(result.correct)}
-
                 </p>
-
             </article>
-
         `
     ).join("");
-
 }
 
 // ======================================
@@ -1098,7 +907,6 @@ function renderResults() {
 // ======================================
 
 document.addEventListener("click", event => {
-
     const button = event.target.closest("[data-action]");
 
     if (!button) return;
@@ -1106,27 +914,18 @@ document.addEventListener("click", event => {
     const action = button.dataset.action;
 
     if (action === "create-question") {
-
         resetQuestionForm();
-
         openQuestionForm();
-
     }
 
     if (action === "new-note") {
-
         resetNoteForm();
-
         showPage("notes");
-
     }
 
     if (action === "start-quiz") {
-
         startQuiz();
-
     }
-
 });
 
 // ======================================
@@ -1134,12 +933,8 @@ document.addEventListener("click", event => {
 // ======================================
 
 updateCounts();
-
 renderQuestions();
-
 renderNotes();
-
 updateChoices();
 
-// Open Dashboard automatically in app.html
 showPage("dashboard");
