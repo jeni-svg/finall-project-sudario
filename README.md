@@ -26,4 +26,4 @@ Students create and manage their own notes and questions to take interactive qui
 Jennifer Sudario
 
 ## Live Link
-<!-- Add your GitHub Pages link once deployed. -->
+https://jeni-svg.github.io/finall-project-sudario/
