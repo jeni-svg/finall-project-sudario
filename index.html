@@ -3,9 +3,401 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App Name</title>
+    <title>MindSet | Home</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    
+
+
+<header class="topbar">
+    <a href="#" class="brand" data-page="home">Mind<span>Set</span></a>
+    <nav>
+        <a href="#" class="nav-link active" data-page="home">Home</a>
+        <a href="#" class="nav-link" data-page="dashboard">Dashboard</a>
+    </nav>
+</header>
+
+
+<main>
+
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+        <div class="home-container">
+            <section class="hero">
+                <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+                <h1>Mind<span>Set</span></h1>
+                <h2>Learn. Create. Review. Practice.</h2>
+                <p class="description">
+                    A simple space to organize your notes,
+                    create your own questions, and practice
+                    what you have learned.
+                </p>
+                <div class="home-buttons">
+                    <button class="btn primary" data-go="dashboard">
+                        Enter Guest Mode →
+                    </button>
+                </div>
+                <p class="small-text">Your learning, your way.</p>
+            </section>
+        </div>
+    </section>
+
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page">
+        <main class="container">
+            <div class="page-head">
+                <div>
+                    <p class="eyebrow">YOUR STUDY SPACE</p>
+                    <h1>Welcome to MindSet!</h1>
+                </div>
+                <div class="avatar">M</div>
+            </div>
+
+
+            <div class="dashboard-grid">
+                <section class="card">
+                    <h2>Question Management</h2>
+                    <p>Create and practice your own questions.</p>
+                    <div class="actions vertical">
+                        <button class="btn primary" data-action="create-question">
+                            + Create Question
+                        </button>
+                        <button class="btn outline" data-go="myQuestions">
+                            My Questions <span id="questionCount">0</span>
+                        </button>
+                        <button class="btn dark" data-action="start-quiz">
+                            Start Quiz →
+                        </button>
+                    </div>
+                </section>
+
+
+                <section class="card">
+                    <h2>Notes</h2>
+                    <p>Keep your important information.</p>
+                    <div class="actions vertical">
+                        <button class="btn primary" data-action="new-note">
+                            + Add Notes
+                        </button>
+                        <button class="btn outline" data-go="myNotes">
+                            My Notes <span id="noteCount">0</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+
+            <div class="tip">
+                ✦ Small steps make progress. Add a question or note to get started.
+            </div>
+        </main>
+    </section>
+
+
+    <!-- CREATE QUESTION -->
+    <section id="createQuestion" class="page">
+        <main class="container narrow">
+            <div class="page-head">
+                <h1 id="questionHeading">Create Question<span>.</span></h1>
+                <button class="back" data-go="dashboard">← Dashboard</button>
+            </div>
+
+
+            <section class="card">
+                <h2>Choose Question Type</h2>
+
+
+                <div class="radio-row">
+                    <label>
+                        <input type="radio" name="qtype" value="multiple" checked>
+                        Multiple Choice
+                    </label>
+                    <label>
+                        <input type="radio" name="qtype" value="identification">
+                        Identification
+                    </label>
+                </div>
+
+
+                <hr>
+
+
+                <h2>Write Your Question</h2>
+
+
+                <label for="questionText">Question</label>
+                <textarea id="questionText" class="field" placeholder="Type your question here..."></textarea>
+
+
+                <div id="choicesWrap">
+                    <label>Answer Choices</label>
+                    <div class="choice-grid">
+                        <label>A <input type="text" id="choiceA" class="field choice" placeholder="Choice A"></label>
+                        <label>B <input type="text" id="choiceB" class="field choice" placeholder="Choice B"></label>
+                        <label>C <input type="text" id="choiceC" class="field choice" placeholder="Choice C"></label>
+                        <label>D <input type="text" id="choiceD" class="field choice" placeholder="Choice D"></label>
+                    </div>
+                </div>
+
+
+                <label for="correctAnswer">Correct Answer</label>
+                <input type="text" id="correctAnswer" class="field" placeholder="Enter the correct answer">
+
+
+                <p class="hint">
+                    For multiple choice, enter A, B, C, or D, or the exact text of the correct choice.
+                </p>
+
+
+                <div class="actions">
+                    <button class="btn primary" id="saveQuestion">Save Question</button>
+                    <button class="btn outline" data-go="myQuestions">Cancel</button>
+                </div>
+
+
+                <p id="questionMessage" class="message"></p>
+            </section>
+        </main>
+    </section>
+
+
+    <!-- MY QUESTIONS -->
+    <section id="myQuestions" class="page">
+        <main class="container">
+            <div class="page-head">
+                <h1>My Questions<span>.</span></h1>
+                <button class="back" data-go="dashboard">← Dashboard</button>
+            </div>
+
+
+            <div class="list-head">
+                <p>Review, edit, or remove your questions.</p>
+                <button class="btn primary small" data-action="create-question">
+                    + Create Question
+                </button>
+            </div>
+
+
+            <div id="questionsList" class="saved-list"></div>
+
+
+            <div class="center">
+                <button class="btn dark" data-action="start-quiz">
+                    Start Quiz →
+                </button>
+            </div>
+        </main>
+    </section>
+
+
+    <!-- NOTES EDITOR -->
+    <section id="notes" class="page">
+        <main class="container narrow">
+            <div class="page-head">
+                <h1 id="noteHeading">Note Something<span>.</span></h1>
+                <button class="back" data-go="dashboard">← Dashboard</button>
+            </div>
+
+
+            <section class="card">
+                <label for="noteTitle">Note Title</label>
+                <input type="text" id="noteTitle" class="field" placeholder="Enter note title">
+
+
+                <label for="noteBody">Your Notes</label>
+                <textarea id="noteBody" class="field note-area"
+                    placeholder="Write your thoughts, ideas, reminders, or important information here..."></textarea>
+
+
+                <div class="actions">
+                    <button class="btn primary" id="saveNote">Save</button>
+                    <button class="btn outline" id="deleteNote">Delete</button>
+                    <button class="btn soft" id="clearNote">New Note</button>
+                </div>
+
+
+                <p id="noteMessage" class="message"></p>
+            </section>
+        </main>
+    </section>
+
+
+    <!-- MY NOTES -->
+    <section id="myNotes" class="page">
+        <main class="container">
+            <div class="page-head">
+                <h1>My Notes<span>.</span></h1>
+                <button class="back" data-go="dashboard">← Dashboard</button>
+            </div>
+
+
+            <div class="list-head">
+                <p>Your saved notes in one place.</p>
+                <button class="btn primary small" data-action="new-note">
+                    + Add Note
+                </button>
+            </div>
+
+
+            <div id="notesList" class="saved-list"></div>
+        </main>
+    </section>
+
+
+    <!-- QUIZ MODE -->
+    <section id="quiz" class="page">
+        <main class="container narrow">
+            <div class="quiz-top">
+                <button class="back" data-go="dashboard">← Exit Quiz</button>
+                <span class="pill">RANDOM QUIZ</span>
+            </div>
+
+
+            <div class="progress-info">
+                <span id="progressLabel">QUESTION 1</span>
+                <span id="progressCount">1 / 1</span>
+            </div>
+
+
+            <div class="progress">
+                <span id="progressBar"></span>
+            </div>
+
+
+            <section class="card quiz-card">
+                <p class="eyebrow">YOUR QUESTION</p>
+                <h1 id="quizQuestion">Loading question...</h1>
+
+
+                <div id="quizChoices" class="quiz-choices"></div>
+
+
+                <div id="identifyWrap" class="hidden">
+                    <label for="typedAnswer">Your Answer</label>
+                    <input type="text" id="typedAnswer" class="field" placeholder="Type your answer">
+                </div>
+
+
+                <p id="quizMessage" class="message"></p>
+
+
+                <div class="actions">
+                    <button class="btn outline" id="checkAnswer">Submit Answer</button>
+                    <button class="btn primary" id="nextQuestion" disabled>
+                        Next Question →
+                    </button>
+                </div>
+            </section>
+        </main>
+    </section>
+
+
+    <!-- QUIZ RESULT -->
+    <section id="result" class="page">
+        <main class="container narrow">
+            <div class="result-intro">
+                <div class="result-star">✦</div>
+                <p class="eyebrow">QUIZ COMPLETED</p>
+                <h1>Quiz Result<span>.</span></h1>
+                <p>Every practice session is progress. Keep learning!</p>
+            </div>
+
+
+            <section class="score-card">
+                <p class="eyebrow">YOUR SCORE</p>
+                <div class="score">
+                    <strong id="score">0</strong>
+                    <span id="scoreOutOf"> / 0</span>
+                </div>
+                <p>Keep practicing and you will improve.</p>
+            </section>
+
+
+            <div class="stats">
+                <div>
+                    <strong id="correct" class="green">0</strong>
+                    <span>Correct</span>
+                </div>
+                <div>
+                    <strong id="wrong" class="red">0</strong>
+                    <span>Wrong</span>
+                </div>
+            </div>
+
+
+            <section class="card">
+                <h2>Answer Review</h2>
+                <p class="muted">See your selected answer and the correct answer.</p>
+                <div id="reviewList"></div>
+            </section>
+
+
+            <div class="actions center">
+                <button class="btn primary" data-action="start-quiz">Try Again</button>
+                <button class="btn outline" data-go="dashboard">Dashboard</button>
+            </div>
+        </main>
+    </section>
+
+
+</main>
+
+
+<!-- CUSTOM ALERT MODAL -->
+
+
+<!-- CUSTOM ALERT / CONFIRMATION MODAL -->
+<div class="custom-alert-overlay" id="customAlert">
+    <div class="custom-alert-box">
+
+
+        <div class="custom-alert-icon" id="alertIcon">✓</div>
+
+
+        <h2 id="alertTitle">Success!</h2>
+
+
+        <p id="alertMessage">Action completed successfully!</p>
+
+
+        <div class="alert-buttons">
+            <button
+                class="custom-alert-button cancel-alert hidden"
+                id="alertCancel">
+                Cancel
+            </button>
+
+
+            <button
+                class="custom-alert-button"
+                id="alertConfirm">
+                OK
+            </button>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+
+<!-- LOGIN MODAL -->
+<div class="modal hidden" id="loginModal">
+    <div class="modal-box">
+        <button class="close" id="closeLogin">×</button>
+        <h2>Welcome to MindSet!</h2>
+        <button class="btn primary" data-go="dashboard">Continue as Guest</button>
+    </div>
+</div>
+
+
+<footer>© 2026 MindSet</footer>
+
+
+<script src="script.js"></script>
 </body>
 </html>
